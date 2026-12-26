@@ -2272,7 +2272,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(!fromPop){try{history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}catch(err){}}
   }
   dashboardBack.addEventListener('click',()=>{if(history.state&&history.state.tnFinanceDashboardPage){history.back();}else{returnToFinanceDashboard(false);}});
-  window.addEventListener('popstate',event=>{if(event.state&&event.state.tnFinanceDashboardPage){openDashboardPage(event.state.tnFinanceDashboardPage,false);}else{returnToFinanceDashboard(true);}});
+  window.addEventListener('popstate',event=>{
+    const linePage=document.getElementById('tnCollectionLinePage');
+    if(linePage){linePage.remove();return;}
+    if(event.state&&event.state.tnFinanceDashboardPage){openDashboardPage(event.state.tnFinanceDashboardPage,false);}
+    else{returnToFinanceDashboard(true);}
+  });
   document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;const target=card.dataset.homeGo;if(target==='daily'||target==='weekly'){showCollectionLinePage(target);return;}openDashboardPage(target,true);});
   try{if(!history.state||!history.state.tnFinanceDashboard){history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}}catch(err){}
 
@@ -2516,6 +2521,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       }
     }
     document.getElementById('tnCollectionLinePage')?.remove();
+    try{history.pushState({tnCollectionLinePage:kind},'', '#collection-lines-'+kind);}catch(e){}
     const page=document.createElement('section');page.id='tnCollectionLinePage';page.className='tn-line-page';
     const heading=kind==='daily'?'தினசரி வசூல்':'வார வசூல்';
     page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – வசூல் Lines</h2></div><button type="button" class="tn-line-create">＋ Create Line</button><div class="tn-line-list"></div>';
@@ -2532,7 +2538,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         list.appendChild(b);
       });
     }
-    page.querySelector('.tn-line-back').addEventListener('click',()=>{page.remove();returnToFinanceDashboard(false);});
+    page.querySelector('.tn-line-back').addEventListener('click',()=>{if(history.state&&history.state.tnCollectionLinePage){history.back();}else{page.remove();returnToFinanceDashboard(false);}});
     page.querySelector('.tn-line-create').addEventListener('click',()=>{
       const name=prompt('புதிய வசூல் Line பெயரை உள்ளிடவும் / Enter collection line name');
       if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
