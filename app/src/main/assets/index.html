@@ -1344,9 +1344,11 @@ document.addEventListener("DOMContentLoaded",()=>{
 /* Finance Account Module – isolated from the existing numerology calculator */
 (function(){
   const $=id=>document.getElementById(id);
-  const STORAGE_KEY='tn_vatti_finance_accounts_v1';
-  let db={customers:[],loans:[],payments:[],expenses:[],openingBalances:[]};
-  try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(saved)db=Object.assign(db,saved); if(!Array.isArray(db.expenses))db.expenses=[]; if(!Array.isArray(db.openingBalances))db.openingBalances=[];}catch(e){}
+  let STORAGE_KEY='tn_vatti_finance_accounts_v1';
+  const emptyFinanceDB=()=>({customers:[],loans:[],payments:[],expenses:[],openingBalances:[]});
+  let db=emptyFinanceDB();
+  function loadFinanceLineDatabase(storageKey){STORAGE_KEY=storageKey||'tn_vatti_finance_accounts_v1';db=emptyFinanceDB();try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(saved&&typeof saved==='object')db=Object.assign(emptyFinanceDB(),saved);}catch(e){}if(!Array.isArray(db.customers))db.customers=[];if(!Array.isArray(db.loans))db.loans=[];if(!Array.isArray(db.payments))db.payments=[];if(!Array.isArray(db.expenses))db.expenses=[];if(!Array.isArray(db.openingBalances))db.openingBalances=[];}
+  loadFinanceLineDatabase(STORAGE_KEY);
   const save=()=>{
     try{
       const payload=JSON.stringify(db);
@@ -2512,38 +2514,53 @@ document.addEventListener("DOMContentLoaded",()=>{
   function showCollectionLinePage(kind){
     const key='tnFinanceCollectionLines_'+kind;
     let lines=[];try{lines=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(lines))lines=[];}catch(e){lines=[];}
-    // The original built-in weekly collection is the first named line; it uses the existing seven weekday accounts.
-    if(kind==='weekly'){
+    // Keep the original database as the existing weekly line. Every newly created line receives its own database key.
+    if(kind==='weekly'&&!lines.some(x=>x&&typeof x==='object'&&x.__defaultWeeklyLine===true)){
       const defaultName=localStorage.getItem('tnFinanceDefaultWeeklyLineName')||'Test 1';
-      if(!lines.some(x=>x&&x.__defaultWeeklyLine===true)){
-        lines.unshift({name:defaultName,__defaultWeeklyLine:true});
-        localStorage.setItem(key,JSON.stringify(lines));
-      }
+      lines.unshift({id:'legacy-weekly',name:defaultName,storageKey:'tn_vatti_finance_accounts_v1',__defaultWeeklyLine:true});
+      localStorage.setItem(key,JSON.stringify(lines));
     }
     document.getElementById('tnCollectionLinePage')?.remove();
     try{history.pushState({tnCollectionLinePage:kind},'', '#collection-lines-'+kind);}catch(e){}
     const page=document.createElement('section');page.id='tnCollectionLinePage';page.className='tn-line-page';
     const heading=kind==='daily'?'தினசரி வசூல்':'வார வசூல்';
-    page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – வசூல் Lines</h2></div><button type="button" class="tn-line-create">＋ Create Line</button><div class="tn-line-list"></div>';
+    page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – தனித்தனி Lines</h2></div><button type="button" class="tn-line-create">＋ Create New Line</button><div class="tn-line-list"></div>';
     document.body.appendChild(page);
     const list=page.querySelector('.tn-line-list');
+    function normalizeLine(entry,index){
+      if(entry&&typeof entry==='object'&&entry.name){
+        if(!entry.storageKey)entry.storageKey='tn_vatti_line_'+kind+'_'+(entry.id||index);
+        return entry;
+      }
+      const name=String(entry||'').trim();
+      return {id:'migrated-'+kind+'-'+index,name,storageKey:'tn_vatti_line_'+kind+'_migrated_'+index};
+    }
+    lines=lines.map(normalizeLine);
     function render(){
       list.innerHTML='';
-      if(!lines.length){const empty=document.createElement('p');empty.className='tn-line-empty';empty.textContent='இன்னும் Line உருவாக்கப்படவில்லை. ＋ Create Line அழுத்தவும்.';list.appendChild(empty);}
-      lines.forEach(entry=>{
-        const isDefault=entry&&typeof entry==='object'&&entry.__defaultWeeklyLine===true;
-        const name=isDefault?entry.name:entry;
-        const b=document.createElement('button');b.type='button';b.className='tn-line-item';b.textContent=name+'  →';
-        b.addEventListener('click',()=>{page.remove();openDashboardPage(kind,true);if(kind==='weekly')openWeeklyView('collect');else openDailyView('collect');});
+      if(!lines.length){const empty=document.createElement('p');empty.className='tn-line-empty';empty.textContent='இன்னும் Line உருவாக்கப்படவில்லை. ＋ Create New Line அழுத்தவும்.';list.appendChild(empty);}
+      lines.forEach(line=>{
+        const b=document.createElement('button');b.type='button';b.className='tn-line-item';b.textContent=line.name+'  →';
+        b.addEventListener('click',()=>{
+          localStorage.setItem(key,JSON.stringify(lines));
+          loadFinanceLineDatabase(line.storageKey);
+          page.remove();
+          openDashboardPage(kind,true);
+          if(kind==='weekly')openWeeklyView('collect');else openDailyView('collect');
+          try{render();renderWeeklyDayIncome();}catch(err){console.error('Collection line refresh:',err);}
+        });
         list.appendChild(b);
       });
     }
     page.querySelector('.tn-line-back').addEventListener('click',()=>{if(history.state&&history.state.tnCollectionLinePage){history.back();}else{page.remove();returnToFinanceDashboard(false);}});
     page.querySelector('.tn-line-create').addEventListener('click',()=>{
-      const name=prompt('புதிய வசூல் Line பெயரை உள்ளிடவும் / Enter collection line name');
+      const name=prompt('புதிய தனி வசூல் Line பெயரை உள்ளிடவும் / Enter new independent line name');
       if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
-      if(lines.some(x=>(typeof x==='string'?x:x&&x.name||'').toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
-      lines.push(clean);localStorage.setItem(key,JSON.stringify(lines));render();
+      if(lines.some(x=>String(x.name||'').toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
+      const id='line-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+      lines.push({id,name:clean,storageKey:'tn_vatti_line_'+kind+'_'+id});
+      localStorage.setItem(key,JSON.stringify(lines));
+      render();
     });
     render();
   }
