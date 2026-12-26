@@ -44,12 +44,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 25px}
 .finance-home-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#9fe4df}
 .finance-home-heading h2{font-size:20px;margin:5px 0 3px;color:#fff}.finance-home-heading p{font-size:12px;color:#d3e6ed;margin:0}
 .finance-live-indicator{font-size:10px;font-weight:850;letter-spacing:.5px;color:#baf4d1;background:#ffffff18;border:1px solid #ffffff30;border-radius:30px;padding:6px 9px}
+.finance-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.finance-home-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:104px;padding:12px;border-radius:15px;border:1px solid #ffffff30;color:#fff;text-align:left;white-space:normal;background:#ffffff14}
+.finance-home-action .home-action-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#ffffff25;font-size:19px;font-weight:900;margin-bottom:3px}
+.finance-home-action strong{font-size:13px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.finance-home-action small{font-size:10px;color:#d5e8ed;line-height:1.35}
+.finance-home-action:active{transform:scale(.98)}
+.finance-home-action.action-calculator{background:linear-gradient(145deg,#245b83,#183d60)}
+.finance-home-action.action-weekly{background:linear-gradient(145deg,#176b58,#104b48)}
+.finance-home-action.action-daily{background:linear-gradient(145deg,#94601e,#69451c)}
+.finance-home-action.action-finance{background:linear-gradient(145deg,#62519a,#3c376f)}
 .finance-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .finance-home-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-width:0;padding:13px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff25;color:#fff;min-height:105px}
 .finance-home-card span{font-size:11px;color:#d4e9ee;font-weight:700;line-height:1.5}.finance-home-card strong{font-size:clamp(17px,4.8vw,23px);font-weight:900;margin:7px 0 3px;overflow-wrap:anywhere;color:#fff}.finance-home-card small{font-size:10px;color:#b7d2da;font-weight:500}
 .finance-home-card.home-primary{background:#e5fbf4;border:1px solid #b8eee0}.finance-home-card.home-primary span,.finance-home-card.home-primary small{color:#176b63}.finance-home-card.home-primary strong{color:#075e55}
 .finance-home-card:active{transform:scale(.985)}.finance-home-footnote{font-size:10px;color:#c4dce3;margin-top:12px;line-height:1.5}
-@media(min-width:600px){.finance-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-home-card{min-height:112px}}
+@media(min-width:600px){.finance-home-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.finance-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-home-card{min-height:112px}}
 
 /* Tamil Nature Finance Account Module */
 .account-nav{display:flex;gap:8px;margin:12px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
@@ -648,6 +658,12 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 
 <section class="finance-home-dashboard" aria-label="நிதி மேலாண்மை Dashboard">
   <div class="finance-home-heading"><div><div class="finance-home-eyebrow">TAMIL NATURE FINANCE</div><h2>நிதி மேலாண்மை Dashboard</h2><p>இன்றைய கணக்கு நிலவரம்</p></div><span class="finance-live-indicator">● LIVE</span></div>
+  <div class="finance-home-actions" aria-label="முக்கிய செயல்பாடுகள்">
+    <button type="button" class="finance-home-action action-calculator" data-home-go="calculator"><span class="home-action-icon">▦</span><strong>Calculator</strong><small>கணக்கீடு</small></button>
+    <button type="button" class="finance-home-action action-weekly" data-home-go="weekly"><span class="home-action-icon">▣</span><strong>வார வசூல்</strong><small>Weekly Collection</small></button>
+    <button type="button" class="finance-home-action action-daily" data-home-go="daily"><span class="home-action-icon">◷</span><strong>தினசரி வசூல்</strong><small>Daily Collection</small></button>
+    <button type="button" class="finance-home-action action-finance" data-home-go="finance"><span class="home-action-icon">₹</span><strong>Finance Management</strong><small>நிதி மேலாண்மை</small></button>
+  </div>
   <div class="finance-home-grid">
     <button type="button" class="finance-home-card home-primary" data-home-go="weeklyIncome"><span>இன்று பெற்ற வசூல்</span><strong id="homeTodayCollection">₹0</strong><small>இன்றைய வரவு</small></button>
     <button type="button" class="finance-home-card" data-home-go="weeklyIncome"><span>மொத்தக் கடன் நிலுவை</span><strong id="homeOutstanding">₹0</strong><small>திரும்பப் பெற வேண்டியது</small></button>
@@ -2210,7 +2226,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   $('showCalculator').addEventListener('click',()=>{$('calculatorView').classList.remove('finance-hidden');$('financeView').classList.add('finance-hidden');$('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');});
   $('showFinance').addEventListener('click',()=>{$('calculatorView').classList.add('finance-hidden');$('financeView').classList.remove('finance-hidden');$('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');showMainFinanceTab('customers');render();});
-  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;showMainFinanceTab(card.dataset.homeGo);render();});
+  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;const target=card.dataset.homeGo;if(target==='calculator'){ $('calculatorView').classList.remove('finance-hidden');$('financeView').classList.add('finance-hidden');$('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');return;}if(target==='finance'){showMainFinanceTab('customers');}else{showMainFinanceTab(target);}render();});
   $('faFrequency').addEventListener('change',()=>{$('faWeekdayWrap').classList.toggle('finance-hidden',$('faFrequency').value==='daily');updateFirstDueDate();refreshLoanCustomerOptions();});
   $('faWeekday').addEventListener('change',()=>{updateFirstDueDate();refreshLoanCustomerOptions();});
   document.addEventListener('change',event=>{
