@@ -648,6 +648,12 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 .tn-day-picker-options input[type="checkbox"],.tn-day-picker-inline input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#16834f!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px!important;margin:0 2px 0 0!important;opacity:1!important;visibility:visible!important}
 .tn-day-picker-options input[type="checkbox"]:focus-visible,.tn-day-picker-inline input[type="checkbox"]:focus-visible{outline:3px solid #f0a52b;outline-offset:3px}
 </style>
+<style id="tn-single-smart-bottom-navigation">
+/* One shared bottom navigation for both weekly and daily collection modes. */
+.tn-shared-collection-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+.panel:has([data-weekly-view-panel]),.panel:has([data-daily-view-panel]){padding-bottom:104px!important}
+.tn-shared-collection-nav button{min-width:0!important}
+</style>
 </head>
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
@@ -867,14 +873,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <div id="faWeeklyExpenseHistory" class="weekly-expense-history"></div>
       </div>
     </div>
-    <div class="weekly-view-tabs" role="tablist" aria-label="வார வசூல் பிரிவுகள்">
-      <button type="button" class="collection-home-nav"  aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
-      <button type="button" class="active" data-weekly-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
-      <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
-      <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
-      <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
-
-    </div>
+    
     <div data-weekly-view-panel="collect">
       <input id="faWeeklyCollectSearch" class="weekly-tab-search" type="search" placeholder="பெயர் / மொபைல் எண் தேடுக" aria-label="Collect வாடிக்கையாளர்களைத் தேடுக">
       <div id="faWeeklyList" class="finance-list"></div>
@@ -909,20 +908,20 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
         <div class="weekly-cash-balance"><span>இருப்பு</span><strong id="faDailyCashBalance">₹0</strong></div>
       </div>
     </div>
-    <div class="weekly-view-tabs daily-view-tabs" role="tablist" aria-label="தினசரி வசூல் பிரிவுகள்">
-      <button type="button" class="collection-home-nav"  aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
-      <button type="button" class="active" data-daily-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
-      <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
-      <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
-      <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
-
-    </div>
+    
     <div data-daily-view-panel="collect"><div id="faDailyList" class="finance-list"></div></div>
     <div data-daily-view-panel="completed" class="finance-hidden"><h3>முடிந்த தினசரிக் கடன்கள் / Completed</h3><div id="faDailyCompletedList" class="finance-list"></div></div>
     <div data-daily-view-panel="newloan" class="finance-hidden"><h3>புதிய தினசரிக் கடன் / New Daily Loan</h3><div id="faDailyNewLoanMount"></div></div>
     <div data-daily-view-panel="customer" class="finance-hidden"><div id="faDailyCustomerModuleMount"></div></div>
   </section>
-  <section class="panel finance-hidden" data-fin-panel="history">
+  <div id="tnSharedCollectionNav" class="weekly-view-tabs tn-shared-collection-nav" role="tablist" aria-label="Collection navigation">
+  <button type="button" class="collection-home-nav" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
+  <button type="button" class="active" data-shared-collection-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
+  <button type="button" data-shared-collection-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
+  <button type="button" data-shared-collection-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
+  <button type="button" data-shared-collection-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
+</div>
+<section class="panel finance-hidden" data-fin-panel="history">
     <h2>🧾 Payment History / வசூல் வரலாறு</h2>
     <div id="faPaymentHistory" class="finance-list"></div>
   </section>
@@ -2387,7 +2386,10 @@ document.addEventListener("DOMContentLoaded",()=>{
     renderCollection('weekly');refreshLoanCustomerOptions();
   }));
   // Weekly Collection tabs: Collect, Completed, New Loan
-  const weeklyViewButtons=[...document.querySelectorAll('[data-weekly-view]')];
+  const weeklyViewButtons=[];
+  let activeCollectionKind='weekly';
+  const sharedCollectionNav=document.getElementById('tnSharedCollectionNav');
+  function syncSharedCollectionNav(view){sharedCollectionNav?.querySelectorAll('[data-shared-collection-view]').forEach(b=>{const active=b.dataset.sharedCollectionView===view;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});}
   const weeklyViewPanels=[...document.querySelectorAll('[data-weekly-view-panel]')];
   const loanPanel=document.querySelector('[data-fin-panel="loans"]');
   const loanForm=$('faLoanForm');
@@ -2489,6 +2491,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   function daySelectAvailable(){return !!$('faWeekday');}
   function openWeeklyView(view){
+    activeCollectionKind='weekly';syncSharedCollectionNav(view);
     mountCustomerModule(view==='customer'?'weekly':'home');
     weeklyViewButtons.forEach(b=>{
       const active=b.dataset.weeklyView===view;
@@ -2515,8 +2518,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   weeklyViewButtons.forEach(button=>button.addEventListener('click',()=>openWeeklyView(button.dataset.weeklyView)));
   applyActiveWeeklyDays();
-  const dailyViewButtons=[...document.querySelectorAll('[data-daily-view]')],dailyViewPanels=[...document.querySelectorAll('[data-daily-view-panel]')];
+  const dailyViewButtons=[],dailyViewPanels=[...document.querySelectorAll('[data-daily-view-panel]')];
   function openDailyView(view){
+    activeCollectionKind='daily';syncSharedCollectionNav(view);
     mountCustomerModule(view==='customer'?'daily':'home');
     dailyViewButtons.forEach(b=>{const active=b.dataset.dailyView===view;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});
     dailyViewPanels.forEach(p=>p.classList.toggle('finance-hidden',p.dataset.dailyViewPanel!==view));
@@ -2524,7 +2528,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     else {restoreLoanFormHome();}
     if(view==='completed'||view==='customer')renderCollection('daily');
   }
-  dailyViewButtons.forEach(b=>b.addEventListener('click',()=>openDailyView(b.dataset.dailyView)));
+  sharedCollectionNav?.querySelector('.collection-home-nav')?.addEventListener('click',()=>returnToFinanceDashboard(false));
+  sharedCollectionNav?.querySelectorAll('[data-shared-collection-view]').forEach(button=>button.addEventListener('click',()=>{
+    const view=button.dataset.sharedCollectionView;
+    if(activeCollectionKind==='weekly')openWeeklyView(view);else openDailyView(view);
+  }));
 
   // Dashboard collection cards open a dedicated line directory.
   function showCollectionLinePage(kind){
@@ -2559,6 +2567,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         const b=document.createElement('button');b.type='button';b.className='tn-line-item';b.textContent=line.name+'  →';
         b.addEventListener('click',()=>{
           localStorage.setItem(key,JSON.stringify(lines));
+          activeCollectionKind=kind;
           loadFinanceLineDatabase(line.storageKey);
           if(kind==='weekly'){
             localStorage.setItem('tnFinanceActiveWeeklyDays',JSON.stringify(Array.isArray(line.weekdays)&&line.weekdays.length?line.weekdays:[0,1,2,3,4,5,6]));
