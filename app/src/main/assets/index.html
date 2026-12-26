@@ -2656,11 +2656,14 @@ document.addEventListener("DOMContentLoaded",()=>{
       if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
       if(lines.some(x=>String(x.name||'').toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
       pendingLineName=clean;
-      chooseDays([1,2,3,4,5,6,0],'இந்த Line-க்கு தேவையான கிழமைகளைத் தேர்வு செய்யவும்',picked=>{
+      const createLine=weekdays=>{
         const id='line-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-        lines.push({id,name:pendingLineName,weekdays:picked,storageKey:'tn_vatti_line_'+kind+'_'+id});
-        localStorage.setItem(key,JSON.stringify(lines));render();
-      });
+        const line={id,name:pendingLineName,storageKey:'tn_vatti_line_'+kind+'_'+id};
+        if(kind==='weekly')line.weekdays=weekdays;
+        lines.push(line);localStorage.setItem(key,JSON.stringify(lines));render();
+      };
+      if(kind==='daily'){createLine([]);return;}
+      chooseDays([1,2,3,4,5,6,0],'இந்த Line-க்கு தேவையான கிழமைகளைத் தேர்வு செய்யவும்',createLine);
     });
     render();
   }
