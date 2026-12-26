@@ -39,6 +39,9 @@ h2{font-size:20px;margin:0 0 13px}.customer-highlight{border:3px solid #087e8b;b
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 25px}
 
 
+.finance-dashboard-back{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;padding:10px 15px;border:1px solid #cbd8e1;border-radius:12px;background:#fff;color:#17324d;font-weight:800;font-size:14px}
+#financeView.finance-detail-page .finance-home-dashboard{display:none!important}
+#financeView.finance-detail-page .finance-main-tabs{margin-top:8px}
 .finance-home-dashboard{background:linear-gradient(145deg,#102a43,#15566a);color:#fff;border-radius:20px;padding:17px;margin:12px 0 16px;box-shadow:0 10px 26px #102a4325}
 .finance-home-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
 .finance-home-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#9fe4df}
@@ -653,6 +656,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 
 
 <section id="financeView" class="finance-hidden">
+<button type="button" id="financeDashboardBack" class="finance-dashboard-back finance-hidden" aria-label="Dashboard-க்கு திரும்ப">← Dashboard</button>
 <div id="financeCompatStats" class="finance-hidden" aria-hidden="true"><span id="faCustomerCount"></span><span id="faLoanCount"></span><span id="faOutstanding"></span><span id="faCustomerQuick"></span><span id="faLoanQuick"></span><span id="faWeeklyQuick"></span><span id="faDailyQuick"></span><span id="faHistoryQuick"></span></div>
 
 
@@ -2225,8 +2229,32 @@ document.addEventListener("DOMContentLoaded",()=>{
   activateLedgerTab('customerLedger');
 
   $('showCalculator').addEventListener('click',()=>{$('calculatorView').classList.remove('finance-hidden');$('financeView').classList.add('finance-hidden');$('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');});
-  $('showFinance').addEventListener('click',()=>{$('calculatorView').classList.add('finance-hidden');$('financeView').classList.remove('finance-hidden');$('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');showMainFinanceTab('customers');render();});
-  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;const target=card.dataset.homeGo;if(target==='calculator'){ $('calculatorView').classList.remove('finance-hidden');$('financeView').classList.add('finance-hidden');$('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');return;}if(target==='finance'){showMainFinanceTab('customers');}else{showMainFinanceTab(target);}render();});
+  $('showFinance').addEventListener('click',()=>{financeViewNode.classList.remove('finance-detail-page');dashboardBack.classList.add('finance-hidden');$('calculatorView').classList.add('finance-hidden');$('financeView').classList.remove('finance-hidden');$('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');showMainFinanceTab('customers');render();});
+  const financeViewNode=$('financeView'),dashboardBack=$('financeDashboardBack');
+  function openDashboardPage(target,addHistory=true){
+    if(addHistory){try{history.pushState({tnFinanceDashboardPage:target},'', '#dashboard-'+target);}catch(err){}}
+    financeViewNode.classList.add('finance-detail-page');dashboardBack.classList.remove('finance-hidden');
+    if(target==='calculator'){
+      $('calculatorView').classList.remove('finance-hidden');financeViewNode.classList.add('finance-hidden');
+      $('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');return;
+    }
+    $('calculatorView').classList.add('finance-hidden');financeViewNode.classList.remove('finance-hidden');
+    $('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');
+    showMainFinanceTab(target==='finance'?'customers':target);render();
+  }
+  function returnToFinanceDashboard(fromPop=false){
+    financeViewNode.classList.remove('finance-detail-page');dashboardBack.classList.add('finance-hidden');
+    $('calculatorView').classList.add('finance-hidden');financeViewNode.classList.remove('finance-hidden');
+    $('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');
+    document.querySelectorAll('[data-fin-panel]').forEach(p=>{p.classList.add('finance-hidden');p.hidden=true;});
+    document.querySelectorAll('[data-main-fin-tab]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-current','false');});
+    if(!fromPop){try{history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}catch(err){}}
+  }
+  dashboardBack.addEventListener('click',()=>{if(history.state&&history.state.tnFinanceDashboardPage){history.back();}else{returnToFinanceDashboard(false);}});
+  window.addEventListener('popstate',event=>{if(event.state&&event.state.tnFinanceDashboardPage){openDashboardPage(event.state.tnFinanceDashboardPage,false);}else{returnToFinanceDashboard(true);}});
+  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;openDashboardPage(card.dataset.homeGo,true);});
+  try{if(!history.state||!history.state.tnFinanceDashboard){history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}}catch(err){}
+
   $('faFrequency').addEventListener('change',()=>{$('faWeekdayWrap').classList.toggle('finance-hidden',$('faFrequency').value==='daily');updateFirstDueDate();refreshLoanCustomerOptions();});
   $('faWeekday').addEventListener('change',()=>{updateFirstDueDate();refreshLoanCustomerOptions();});
   document.addEventListener('change',event=>{
