@@ -848,6 +848,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">👥</span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
+      <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-weekly-view-panel="collect">
       <input id="faWeeklyCollectSearch" class="weekly-tab-search" type="search" placeholder="பெயர் / மொபைல் எண் தேடுக" aria-label="Collect வாடிக்கையாளர்களைத் தேடுக">
@@ -888,6 +889,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">👥</span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
+      <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-daily-view-panel="collect"><div id="faDailyList" class="finance-list"></div></div>
     <div data-daily-view-panel="completed" class="finance-hidden"><h3>முடிந்த தினசரிக் கடன்கள் / Completed</h3><div id="faDailyCompletedList" class="finance-list"></div></div>
@@ -3074,4 +3076,45 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
 }
 .weekly-view-tabs button small{font-size:10px!important;line-height:1.15!important}
 .weekly-view-tabs button.active .collection-nav-emoji{filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+</style>
+
+<style id="v273-professional-five-item-nav">
+/* V273: polished five-item bottom navigation for weekly and daily collection */
+.weekly-view-tabs{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:3px!important;
+  padding:9px 7px calc(9px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.98)!important;
+  border-top:1px solid #dce5e9!important;
+  box-shadow:0 -6px 22px rgba(20,42,55,.13)!important;
+}
+.weekly-view-tabs button{
+  min-height:59px!important;
+  padding:5px 1px!important;
+  border-radius:11px!important;
+  background:transparent!important;
+  color:#526273!important;
+  gap:2px!important;
+  font-weight:700!important;
+}
+.weekly-view-tabs button.active{
+  background:#eaf4f0!important;
+  color:#176b58!important;
+  box-shadow:none!important;
+}
+.weekly-view-tabs .collection-nav-emoji{
+  display:block!important;
+  font-size:19px!important;
+  line-height:1.15!important;
+}
+.weekly-view-tabs button>span:not(.collection-nav-emoji){
+  font-size:clamp(10px,2.7vw,13px)!important;
+  line-height:1.15!important;
+}
+.weekly-view-tabs button small{
+  font-size:clamp(9px,2.3vw,11px)!important;
+  line-height:1.1!important;
+  color:inherit!important;
+  opacity:.85;
+}
 </style>
