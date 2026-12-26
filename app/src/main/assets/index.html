@@ -844,7 +844,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       </div>
     </div>
     <div class="weekly-view-tabs" role="tablist" aria-label="வார வசூல் பிரிவுகள்">
-      <button type="button" class="active" data-weekly-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji" aria-hidden="true">💳</span><span>Collect</span><small>வசூல்</small></button>
+      <button type="button" class="active" data-weekly-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
@@ -885,7 +885,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       </div>
     </div>
     <div class="weekly-view-tabs daily-view-tabs" role="tablist" aria-label="தினசரி வசூல் பிரிவுகள்">
-      <button type="button" class="active" data-daily-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji" aria-hidden="true">💳</span><span>Collect</span><small>வசூல்</small></button>
+      <button type="button" class="active" data-daily-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
@@ -3018,6 +3018,56 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
 .weekly-day-income-row{padding:10px 14px}
 .weekly-day-income-row h3{margin:0;font-size:1rem}
 .weekly-day-income-row strong{font-size:1.05rem;color:var(--navy,#17324d)}
+</style>
+
+
+<style id="v275-compact-green-collection-navigation">
+/* V275: compact navigation with consistent green icon badges */
+.weekly-view-tabs{
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important;
+  gap:2px!important;
+}
+.weekly-view-tabs button{
+  min-height:49px!important;
+  padding:3px 1px!important;
+  border-radius:9px!important;
+  gap:1px!important;
+}
+.weekly-view-tabs .collection-nav-emoji{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:25px!important;
+  height:25px!important;
+  margin:0 auto 1px!important;
+  border-radius:8px!important;
+  background:#e5f5eb!important;
+  color:#16834a!important;
+  font-size:17px!important;
+  line-height:1!important;
+  filter:grayscale(1) sepia(1) saturate(5) hue-rotate(78deg)!important;
+}
+.weekly-view-tabs .collection-nav-emoji.collect-nav-rupee{
+  font-family:system-ui,sans-serif!important;
+  font-size:19px!important;
+  font-weight:900!important;
+  filter:none!important;
+  color:#16834a!important;
+}
+.weekly-view-tabs button>span:not(.collection-nav-emoji){
+  font-size:10px!important;
+  line-height:1.05!important;
+}
+.weekly-view-tabs button small{
+  font-size:8px!important;
+  line-height:1.05!important;
+  opacity:.8!important;
+}
+.weekly-view-tabs .customer-add-emoji i{
+  right:-5px!important;bottom:-3px!important;
+  width:11px!important;height:11px!important;font-size:9px!important;
+  filter:none!important;
+}
 </style>
 
 </body></html>
