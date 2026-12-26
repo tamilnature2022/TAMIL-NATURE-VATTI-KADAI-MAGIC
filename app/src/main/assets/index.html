@@ -868,7 +868,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       </div>
     </div>
     <div class="weekly-view-tabs" role="tablist" aria-label="வார வசூல் பிரிவுகள்">
-      <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
+      <button type="button" class="collection-home-nav"  aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
       <button type="button" class="active" data-weekly-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
@@ -910,7 +910,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       </div>
     </div>
     <div class="weekly-view-tabs daily-view-tabs" role="tablist" aria-label="தினசரி வசூல் பிரிவுகள்">
-      <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
+      <button type="button" class="collection-home-nav"  aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
       <button type="button" class="active" data-daily-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji collect-nav-rupee" aria-hidden="true">₹</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
@@ -2287,6 +2287,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     document.querySelectorAll('[data-main-fin-tab]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-current','false');});
     if(!fromPop){try{history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}catch(err){}}
   }
+  document.querySelectorAll('.collection-home-nav').forEach(button=>button.addEventListener('click',()=>returnToFinanceDashboard(false)));
   dashboardBack.addEventListener('click',()=>{if(history.state&&history.state.tnFinanceDashboardPage){history.back();}else{returnToFinanceDashboard(false);}});
   window.addEventListener('popstate',event=>{
     const linePage=document.getElementById('tnCollectionLinePage');
