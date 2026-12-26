@@ -1575,9 +1575,24 @@ document.addEventListener("DOMContentLoaded",()=>{
     const homeValues={homeTodayCollection:money(homeToday),homeOutstanding:money(homeOutstanding),homeCustomers:String(db.customers.length),homeActiveLoans:String(db.loans.filter(l=>balance(l)>0).length),homeTotalCollected:money(homeTotal),homeWeekCollection:money(homeWeek)};
     Object.entries(homeValues).forEach(([id,value])=>{const node=$(id);if(node)node.textContent=value;});
     refreshLoanCustomerOptions();
+    // V272: Customer picker follows the same saved Drag & Drop weekday order as weekly collection.
+    let customerWeekdayOrder=[0,1,2,3,4,5,6];
+    try{
+      const savedWeekdayOrder=JSON.parse(localStorage.getItem('tnFinanceWeeklyWeekdayOrderV1')||'null');
+      if(Array.isArray(savedWeekdayOrder)){
+        const valid=savedWeekdayOrder.map(Number).filter((v,i,a)=>Number.isInteger(v)&&v>=0&&v<=6&&a.indexOf(v)===i);
+        customerWeekdayOrder=[...valid,...[0,1,2,3,4,5,6].filter(v=>!valid.includes(v))];
+      }
+    }catch(err){}
+    const customerWeekdayRank=new Map(customerWeekdayOrder.map((day,index)=>[day,index]));
     const orderedCustomers=db.customers.map((c,index)=>({c,index})).sort((a,b)=>{
       if(a.c.id===justAddedCustomerId)return -1;
       if(b.c.id===justAddedCustomerId)return 1;
+      const ad=Number.isInteger(Number(a.c.collectionDay))&&a.c.collectionDay!==null&&a.c.collectionDay!==''?Number(a.c.collectionDay):null;
+      const bd=Number.isInteger(Number(b.c.collectionDay))&&b.c.collectionDay!==null&&b.c.collectionDay!==''?Number(b.c.collectionDay):null;
+      if(ad!==null&&bd!==null&&customerWeekdayRank.get(ad)!==customerWeekdayRank.get(bd))return customerWeekdayRank.get(ad)-customerWeekdayRank.get(bd);
+      if(ad!==null&&bd===null)return -1;
+      if(ad===null&&bd!==null)return 1;
       const ta=Number(String(a.c.id||'').replace(/^C/,''))||0;
       const tb=Number(String(b.c.id||'').replace(/^C/,''))||0;
       if(ta!==tb)return tb-ta;
@@ -2057,6 +2072,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(!payBtn)return;
     e.preventDefault();
     if(payBtn.dataset.processing==='1')return;
+    // V272: Block rapid repeated taps after the first payment submission.
+    const paymentTapNow=Date.now();
+    const previousPaymentTap=Number(payBtn.dataset.lastPaymentTap||0);
+    if(paymentTapNow-previousPaymentTap<1200)return;
+    payBtn.dataset.lastPaymentTap=String(paymentTapNow);
     payBtn.dataset.processing='1';
     try{
       const loanId=payBtn.dataset.faPay;
