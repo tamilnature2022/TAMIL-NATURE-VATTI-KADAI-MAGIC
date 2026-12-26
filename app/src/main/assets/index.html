@@ -477,6 +477,7 @@ input[list]:focus{border-color:#d18b00!important;background-color:#fff8e6!import
 
 /* Avoid duplicate navigation: dashboard cards are the single entry point in Finance mode. */
 body.finance-mode .account-nav{display:none!important}
+body.finance-mode #calculatorView{display:none!important}
 body.finance-mode #financeView .finance-main-tabs{display:none!important}
 </style>
 
@@ -622,7 +623,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 </style>
 
 </head>
-<body>
+<body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
 
 <header><div class="wrap"><h1>💰 💰 TAMIL NATURE<br>VATTI KADAI MAGIC</h1><p>9577228833</p></div></header>
@@ -659,7 +660,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 </div><!-- calculatorView -->
 
 
-<section id="financeView" class="finance-hidden">
+<section id="financeView">
 <button type="button" id="financeDashboardBack" class="finance-dashboard-back finance-hidden" aria-label="Dashboard-க்கு திரும்ப">← Dashboard</button>
 <div id="financeCompatStats" class="finance-hidden" aria-hidden="true"><span id="faCustomerCount"></span><span id="faLoanCount"></span><span id="faOutstanding"></span><span id="faCustomerQuick"></span><span id="faLoanQuick"></span><span id="faWeeklyQuick"></span><span id="faDailyQuick"></span><span id="faHistoryQuick"></span></div>
 
