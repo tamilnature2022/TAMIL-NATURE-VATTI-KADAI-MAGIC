@@ -2507,6 +2507,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   function showCollectionLinePage(kind){
     const key='tnFinanceCollectionLines_'+kind;
     let lines=[];try{lines=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(lines))lines=[];}catch(e){lines=[];}
+    // The original built-in weekly collection is the first named line; it uses the existing seven weekday accounts.
+    if(kind==='weekly'){
+      const defaultName=localStorage.getItem('tnFinanceDefaultWeeklyLineName')||'Test 1';
+      if(!lines.some(x=>x&&x.__defaultWeeklyLine===true)){
+        lines.unshift({name:defaultName,__defaultWeeklyLine:true});
+        localStorage.setItem(key,JSON.stringify(lines));
+      }
+    }
     document.getElementById('tnCollectionLinePage')?.remove();
     const page=document.createElement('section');page.id='tnCollectionLinePage';page.className='tn-line-page';
     const heading=kind==='daily'?'தினசரி வசூல்':'வார வசூல்';
@@ -2516,7 +2524,9 @@ document.addEventListener("DOMContentLoaded",()=>{
     function render(){
       list.innerHTML='';
       if(!lines.length){const empty=document.createElement('p');empty.className='tn-line-empty';empty.textContent='இன்னும் Line உருவாக்கப்படவில்லை. ＋ Create Line அழுத்தவும்.';list.appendChild(empty);}
-      lines.forEach(name=>{
+      lines.forEach(entry=>{
+        const isDefault=entry&&typeof entry==='object'&&entry.__defaultWeeklyLine===true;
+        const name=isDefault?entry.name:entry;
         const b=document.createElement('button');b.type='button';b.className='tn-line-item';b.textContent=name+'  →';
         b.addEventListener('click',()=>{page.remove();openDashboardPage(kind,true);if(kind==='weekly')openWeeklyView('collect');else openDailyView('collect');});
         list.appendChild(b);
@@ -2526,7 +2536,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     page.querySelector('.tn-line-create').addEventListener('click',()=>{
       const name=prompt('புதிய வசூல் Line பெயரை உள்ளிடவும் / Enter collection line name');
       if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
-      if(lines.some(x=>x.toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
+      if(lines.some(x=>(typeof x==='string'?x:x&&x.name||'').toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
       lines.push(clean);localStorage.setItem(key,JSON.stringify(lines));render();
     });
     render();
