@@ -3031,3 +3031,26 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
 .weekly-view-tabs button span{font-size:inherit!important}
 .weekly-view-tabs button small{font-size:clamp(10px,2.6vw,13px)!important}
 </style>
+
+
+<style id="v272-collection-bottom-navigation">
+/* V272: Keep the four collection sections in a fixed bottom navigation on weekly and daily pages. */
+.panel:has(.weekly-view-tabs){padding-bottom:104px!important}
+.weekly-view-tabs{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:0!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,720px)!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important;
+  background:#ffffff!important;
+  border-top:1px solid #d8e2e8!important;
+  border-radius:16px 16px 0 0!important;
+  box-shadow:0 -5px 20px rgba(15,35,50,.14)!important;
+  z-index:1000!important;
+}
+.weekly-view-tabs button{min-height:54px!important}
+</style>
