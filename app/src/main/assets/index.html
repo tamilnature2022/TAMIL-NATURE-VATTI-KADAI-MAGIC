@@ -671,6 +671,15 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 }
 #financeView.finance-collection-page #tnSharedCollectionNav button.active span:not(.collection-nav-emoji){color:#fff!important}
 </style>
+<style id="tn-add-day-modal-layout">
+.tn-add-day-backdrop{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(9,28,20,.58)}
+.tn-add-day-dialog{width:min(100%,440px);max-height:82vh;overflow:auto;box-sizing:border-box;padding:20px;border-radius:20px;background:#fff;border:1px solid #b8d8c4;box-shadow:0 18px 55px rgba(0,0,0,.28);color:#183b2a}
+.tn-add-day-dialog h3{margin:0 0 8px;font-size:21px}.tn-add-day-dialog p{margin:0 0 16px;color:#587465;font-size:14px}
+.tn-add-day-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tn-add-day-options label{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 12px;box-sizing:border-box;border-radius:12px;background:#eff8f2;color:#183b2a;font-weight:750}
+.tn-add-day-options input{appearance:auto!important;-webkit-appearance:checkbox!important;width:24px!important;height:24px!important;min-width:24px!important;accent-color:#16834f!important;margin:0!important}
+.tn-add-day-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.tn-add-day-actions button{border:0;border-radius:11px;padding:12px 18px;font-weight:800;background:#187b49;color:#fff}.tn-add-day-actions .tn-add-day-cancel{background:#e9f0eb;color:#24543a}
+</style>
 </head>
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
@@ -2638,19 +2647,23 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   document.getElementById('faWeekdayPicker')?.addEventListener('click',e=>{
     if(!e.target.closest('.tn-weekday-add'))return;
-    const picker=document.getElementById('faWeekdayPicker');let current=[];try{current=JSON.parse(localStorage.getItem('tnFinanceActiveWeeklyDays')||'[0,1,2,3,4,5,6]');}catch(err){current=[0,1,2,3,4,5,6];}
+    let current=[];try{current=JSON.parse(localStorage.getItem('tnFinanceActiveWeeklyDays')||'[0,1,2,3,4,5,6]');}catch(err){current=[0,1,2,3,4,5,6];}
     const options=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
-    const wrap=document.createElement('div');wrap.className='tn-day-picker-inline';
-    wrap.innerHTML='<strong>கிழமை சேர்க்கவும்</strong>'+options.map((n,i)=>'<label><input type="checkbox" value="'+i+'" '+(current.includes(i)?'checked':'')+'> '+n+'</label>').join('')+'<button type="button" class="tn-day-inline-save">Save</button>';
-    picker.querySelector('.tn-day-picker-inline')?.remove();picker.appendChild(wrap);
-    wrap.querySelector('.tn-day-inline-save').onclick=()=>{
-      const picked=Array.from(wrap.querySelectorAll('input:checked')).map(x=>Number(x.value));
+    document.getElementById('tnAddDayModal')?.remove();
+    const modal=document.createElement('div');modal.id='tnAddDayModal';modal.className='tn-add-day-backdrop';
+    modal.innerHTML='<div class="tn-add-day-dialog" role="dialog" aria-modal="true" aria-labelledby="tnAddDayTitle"><h3 id="tnAddDayTitle">＋ கிழமை சேர்க்கவும்</h3><p>இந்த Line-ல் சேர்க்க வேண்டிய கிழமைகளைத் தேர்வு செய்யவும்.</p><div class="tn-add-day-options">'+options.map((n,i)=>'<label><input type="checkbox" value="'+i+'" '+(current.includes(i)?'checked':'')+'> <span>'+n+'</span></label>').join('')+'</div><div class="tn-add-day-actions"><button type="button" class="tn-add-day-cancel">Cancel</button><button type="button" class="tn-add-day-save">Save</button></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelector('.tn-add-day-cancel').onclick=()=>modal.remove();
+    modal.addEventListener('click',ev=>{if(ev.target===modal)modal.remove();});
+    modal.querySelector('.tn-add-day-save').onclick=()=>{
+      const picked=Array.from(modal.querySelectorAll('input:checked')).map(x=>Number(x.value));
       if(!picked.length){alert('குறைந்தது ஒரு கிழமையாவது தேர்வு செய்யவும்.');return;}
       localStorage.setItem('tnFinanceActiveWeeklyDays',JSON.stringify(picked));
       const linesKey='tnFinanceCollectionLines_weekly';try{const rows=JSON.parse(localStorage.getItem(linesKey)||'[]');const active=localStorage.getItem('tnFinanceActiveWeeklyLineId');const line=rows.find(x=>x&&String(x.id||'legacy-weekly')===String(active));if(line){line.weekdays=picked;localStorage.setItem(linesKey,JSON.stringify(rows));}}catch(err){}
-      wrap.remove();applyActiveWeeklyDays();renderWeeklyDayIncome();renderCollection('weekly');
+      modal.remove();applyActiveWeeklyDays();renderWeeklyDayIncome();renderCollection('weekly');
     };
   });
+
   function wireCustomerTabSearch(inputId,listId){const input=$(inputId),list=$(listId);if(!input||!list)return;input.addEventListener('input',()=>{const q=input.value.trim().toLocaleLowerCase();list.querySelectorAll('.customer-tab-card').forEach(card=>card.classList.toggle('finance-hidden',!!q&&!card.dataset.search.includes(q)));});}
   
 
