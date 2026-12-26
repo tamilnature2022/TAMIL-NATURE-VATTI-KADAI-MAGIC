@@ -847,7 +847,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" class="active" data-weekly-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji" aria-hidden="true">💳</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
-      <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">👥</span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
+      <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
       <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-weekly-view-panel="collect">
@@ -888,7 +888,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" class="active" data-daily-view="collect" role="tab" aria-selected="true"><span class="collection-nav-emoji" aria-hidden="true">💳</span><span>Collect</span><small>வசூல்</small></button>
       <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
-      <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">👥</span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
+      <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
       <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-daily-view-panel="collect"><div id="faDailyList" class="finance-list"></div></div>
@@ -3116,5 +3116,16 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
   line-height:1.1!important;
   color:inherit!important;
   opacity:.85;
+}
+</style>
+
+<style id="v274-customer-add-badge">
+/* V274: show a clear add-customer plus badge on both collection navigation tabs */
+.weekly-view-tabs .customer-add-emoji{position:relative;display:inline-flex!important;align-items:center;justify-content:center;line-height:1.15}
+.weekly-view-tabs .customer-add-emoji i{
+ position:absolute;right:-8px;bottom:-3px;width:13px;height:13px;
+ display:flex;align-items:center;justify-content:center;border-radius:50%;
+ background:#16a36a;color:#fff;border:1.5px solid #fff;
+ font:800 11px/1 Arial,sans-serif;font-style:normal;
 }
 </style>
