@@ -628,7 +628,7 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
 
-<header><div class="wrap"><h1>💰 💰 TAMIL NATURE<br>VATTI KADAI MAGIC</h1><p>9577228833</p></div></header>
+<header><div class="wrap"><div class="app-language-row"><label for="appLanguageSelect">🌐 App Language</label><select id="appLanguageSelect" aria-label="App language"><option value="ta">தமிழ்</option><option value="en">English</option></select></div><h1>💰 💰 TAMIL NATURE<br>VATTI KADAI MAGIC</h1><p>9577228833</p></div></header>
 <main class="wrap">
 
 <div class="account-nav" aria-label="App navigation">
@@ -3069,6 +3069,47 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
   filter:none!important;
 }
 </style>
+
+
+<style id="v276-language-selector-style">
+.app-language-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.app-language-row label{display:inline-block;margin:0;color:#e8f4f5;font-size:12px;font-weight:700}
+.app-language-row select{width:auto;min-width:108px;padding:7px 10px;border:1px solid #b7d9d5;border-radius:9px;background:#fff;color:#17324d;font-size:13px;font-weight:750}
+</style>
+<script id="v276-app-language-script">
+(function(){
+ const select=document.getElementById('appLanguageSelect');
+ if(!select)return;
+ const dict={
+  ta:{'Calculator':'கணிப்பான்','Finance Dashboard':'நிதி மேலாண்மை','Loan Eligibility':'கடன் தகுதி','Weekly Collection':'வார வசூல்','Daily Collection':'தினசரி வசூல்','Collect':'வசூல்','Completed':'முடிந்தது','Loan':'கடன்','Customer':'வாடிக்கையாளர்','Home':'முகப்பு','Save':'சேமிக்கவும்','Cancel':'ரத்து செய்','Search':'தேடுக','Add Customer':'வாடிக்கையாளரைச் சேர்','New Loan':'புதிய கடன்','Amount':'தொகை','Date':'தேதி','Name':'பெயர்','Mobile Number':'மொபைல் எண்','Total':'மொத்தம்','Balance':'இருப்பு'},
+  en:{'கணிப்பான்':'Calculator','நிதி மேலாண்மை':'Finance Management','கடன் தகுதி':'Loan Eligibility','வார வசூல்':'Weekly Collection','தினசரி வசூல்':'Daily Collection','வசூல்':'Collect','முடிந்தது':'Completed','கடன்':'Loan','வாடிக்கையாளர்':'Customer','முகப்பு':'Home','சேமிக்கவும்':'Save','ரத்து செய்':'Cancel','தேடுக':'Search','வாடிக்கையாளரைச் சேர்':'Add Customer','புதிய கடன்':'New Loan','தொகை':'Amount','தேதி':'Date','பெயர்':'Name','மொபைல் எண்':'Mobile Number','மொத்தம்':'Total','இருப்பு':'Balance'}
+ };
+ const originals=new WeakMap();
+ function translate(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   if(!originals.has(node))originals.set(node,node.nodeValue);
+   const original=originals.get(node), key=original.trim();
+   const translated=dict[select.value]?.[key];
+   if(translated)node.nodeValue=original.replace(key,translated);
+   else if(dict[select.value] && Object.values(dict).some(d=>d[key]))node.nodeValue=original;
+  });
+ }
+ function apply(){
+  document.documentElement.lang=select.value;
+  try{localStorage.setItem('tnFinanceAppLanguage',select.value)}catch(e){}
+  translate(document.body);
+ }
+ try{select.value=localStorage.getItem('tnFinanceAppLanguage')||'ta'}catch(e){select.value='ta'}
+ select.addEventListener('change',apply);
+ apply();
+ const observer=new MutationObserver(records=>records.forEach(record=>{
+  record.addedNodes.forEach(node=>{if(node.nodeType===1)translate(node);else if(node.nodeType===3){const original=node.nodeValue,key=original.trim(),translated=dict[select.value]?.[key];if(translated)node.nodeValue=original.replace(key,translated)}});
+ }));
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 
 </body></html>
 <style id="v225-exclusive-finance-tabs">
