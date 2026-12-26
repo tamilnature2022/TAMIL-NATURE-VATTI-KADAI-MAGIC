@@ -2058,6 +2058,8 @@ document.addEventListener("DOMContentLoaded",()=>{
       renderCollection('weekly');
     }
   });
+  // V273: Keep payment tap protection outside rendered buttons so it survives collection re-renders.
+  const paymentTapGuard=new Map();
   document.addEventListener('click',e=>{
     const mainTab=e.target.closest('[data-main-fin-tab]');
     if(mainTab){
@@ -2072,11 +2074,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(!payBtn)return;
     e.preventDefault();
     if(payBtn.dataset.processing==='1')return;
-    // V272: Block rapid repeated taps after the first payment submission.
+    // V273: Guard by loan ID across renderCollection(), which replaces the button DOM.
     const paymentTapNow=Date.now();
-    const previousPaymentTap=Number(payBtn.dataset.lastPaymentTap||0);
-    if(paymentTapNow-previousPaymentTap<1200)return;
-    payBtn.dataset.lastPaymentTap=String(paymentTapNow);
+    const guardedAt=Number(paymentTapGuard.get(String(payBtn.dataset.faPay))||0);
+    if(paymentTapNow-guardedAt<2500)return;
+    paymentTapGuard.set(String(payBtn.dataset.faPay),paymentTapNow);
     payBtn.dataset.processing='1';
     try{
       const loanId=payBtn.dataset.faPay;
@@ -2093,7 +2095,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
       const paidAt=new Date();
       const paymentRecord={
-        id:'R'+Date.now(),
+        id:'R'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
         loanId:loan.id,
         amount,
         cashAmount:cashInput?cashAmount:0,
