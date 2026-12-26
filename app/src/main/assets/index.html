@@ -642,6 +642,11 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 .tn-day-picker-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}.tn-day-picker-actions button,.tn-day-inline-save{border:0;border-radius:10px;padding:10px 16px;background:#187b49;color:#fff;font-weight:700}
 .tn-day-picker-actions .tn-day-cancel{background:#e9f0eb;color:#24543a}.tn-weekday-add{border:1px dashed #258553!important;background:#effaf3!important;color:#17623b!important;font-weight:700!important}
 .tn-day-picker-inline{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;background:#fff;border:1px solid #b8d8c4;border-radius:12px}.tn-day-picker-inline strong,.tn-day-inline-save{grid-column:1/-1}
+
+/* V329: make weekday selection checkboxes large, high-contrast and easy to tap. */
+.tn-day-picker-options label,.tn-day-picker-inline label{min-height:54px;box-sizing:border-box;font-weight:700;color:#183b2a;cursor:pointer;gap:10px}
+.tn-day-picker-options input[type="checkbox"],.tn-day-picker-inline input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#16834f!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px!important;margin:0 2px 0 0!important;opacity:1!important;visibility:visible!important}
+.tn-day-picker-options input[type="checkbox"]:focus-visible,.tn-day-picker-inline input[type="checkbox"]:focus-visible{outline:3px solid #f0a52b;outline-offset:3px}
 </style>
 </head>
 <body class="finance-mode">
