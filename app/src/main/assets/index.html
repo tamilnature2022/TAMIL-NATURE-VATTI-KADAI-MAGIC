@@ -636,6 +636,13 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 .tn-line-create{width:100%;background:#187b49;color:white;border:0;font-size:16px;margin-bottom:16px}
 .tn-line-list{display:grid;gap:10px}.tn-line-item{text-align:left;width:100%;font-size:15px;min-height:52px}.tn-line-empty{background:#fff;border:1px dashed #b8d8c4;border-radius:12px;padding:20px;color:#587465}
 </style>
+<style id="tn-weekday-line-management">
+.tn-day-picker{position:fixed;z-index:10001;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:460px;margin:auto;background:#fff;border:1px solid #b8d8c4;border-radius:18px;padding:18px;box-shadow:0 16px 48px #102d1e55}
+.tn-day-picker h3{margin:0 0 14px;font-size:17px}.tn-day-picker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tn-day-picker-options label,.tn-day-picker-inline label{display:flex;align-items:center;gap:8px;background:#f1f8f3;padding:10px;border-radius:10px}
+.tn-day-picker-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}.tn-day-picker-actions button,.tn-day-inline-save{border:0;border-radius:10px;padding:10px 16px;background:#187b49;color:#fff;font-weight:700}
+.tn-day-picker-actions .tn-day-cancel{background:#e9f0eb;color:#24543a}.tn-weekday-add{border:1px dashed #258553!important;background:#effaf3!important;color:#17623b!important;font-weight:700!important}
+.tn-day-picker-inline{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;background:#fff;border:1px solid #b8d8c4;border-radius:12px}.tn-day-picker-inline strong,.tn-day-inline-save{grid-column:1/-1}
+</style>
 </head>
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
@@ -1586,7 +1593,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     // current DOM order so this summary always mirrors drag-and-drop exactly.
     const picker=document.getElementById('faWeekdayPicker');
     if(picker){
-      order=Array.from(picker.querySelectorAll('button[data-weekday]'))
+      order=Array.from(picker.querySelectorAll('button[data-weekday]:not([hidden])'))
         .map(b=>Number(b.dataset.weekday))
         .filter((v,i,a)=>Number.isInteger(v)&&v>=0&&v<=6&&a.indexOf(v)===i);
     }
@@ -2501,6 +2508,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
   }
   weeklyViewButtons.forEach(button=>button.addEventListener('click',()=>openWeeklyView(button.dataset.weeklyView)));
+  applyActiveWeeklyDays();
   const dailyViewButtons=[...document.querySelectorAll('[data-daily-view]')],dailyViewPanels=[...document.querySelectorAll('[data-daily-view-panel]')];
   function openDailyView(view){
     mountCustomerModule(view==='customer'?'daily':'home');
@@ -2526,7 +2534,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     try{history.pushState({tnCollectionLinePage:kind},'', '#collection-lines-'+kind);}catch(e){}
     const page=document.createElement('section');page.id='tnCollectionLinePage';page.className='tn-line-page';
     const heading=kind==='daily'?'தினசரி வசூல்':'வார வசூல்';
-    page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – தனித்தனி Lines</h2></div><button type="button" class="tn-line-create">＋ Create New Line</button><div class="tn-line-list"></div>';
+    page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – தனித்தனி Lines</h2></div><button type="button" class="tn-line-create">＋ Create New Line</button><div class="tn-line-list"></div><div class="tn-day-picker finance-hidden" role="dialog" aria-modal="true"><h3 class="tn-day-picker-title">வசூல் கிழமைகளைத் தேர்வு செய்யவும்</h3><div class="tn-day-picker-options"></div><div class="tn-day-picker-actions"><button type="button" class="tn-day-cancel">Cancel</button><button type="button" class="tn-day-save">Save</button></div></div>';
     document.body.appendChild(page);
     const list=page.querySelector('.tn-line-list');
     function normalizeLine(entry,index){
@@ -2546,6 +2554,11 @@ document.addEventListener("DOMContentLoaded",()=>{
         b.addEventListener('click',()=>{
           localStorage.setItem(key,JSON.stringify(lines));
           loadFinanceLineDatabase(line.storageKey);
+          if(kind==='weekly'){
+            localStorage.setItem('tnFinanceActiveWeeklyDays',JSON.stringify(Array.isArray(line.weekdays)&&line.weekdays.length?line.weekdays:[0,1,2,3,4,5,6]));
+            localStorage.setItem('tnFinanceActiveWeeklyLineId',String(line.id||'legacy-weekly'));
+            applyActiveWeeklyDays();
+          }
           page.remove();
           openDashboardPage(kind,true);
           if(kind==='weekly')openWeeklyView('collect');else openDailyView('collect');
@@ -2555,17 +2568,57 @@ document.addEventListener("DOMContentLoaded",()=>{
       });
     }
     page.querySelector('.tn-line-back').addEventListener('click',()=>{if(history.state&&history.state.tnCollectionLinePage){history.back();}else{page.remove();returnToFinanceDashboard(false);}});
+    const dayNames=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+    const dayDialog=page.querySelector('.tn-day-picker'),dayOptions=page.querySelector('.tn-day-picker-options');
+    let pendingLineName='',pendingDays=[];
+    function chooseDays(initial,title,onSave){
+      pendingDays=[...(initial||[])];page.querySelector('.tn-day-picker-title').textContent=title;
+      dayOptions.innerHTML=dayNames.map((name,day)=>'<label><input type="checkbox" value="'+day+'" '+(pendingDays.includes(day)?'checked':'')+'> '+name+'</label>').join('');
+      dayDialog.classList.remove('finance-hidden');
+      page.querySelector('.tn-day-save').onclick=()=>{
+        const picked=Array.from(dayOptions.querySelectorAll('input:checked')).map(x=>Number(x.value));
+        if(!picked.length){alert('குறைந்தது ஒரு கிழமையாவது தேர்வு செய்யவும்.');return;}
+        dayDialog.classList.add('finance-hidden');onSave(picked);
+      };
+      page.querySelector('.tn-day-cancel').onclick=()=>dayDialog.classList.add('finance-hidden');
+    }
     page.querySelector('.tn-line-create').addEventListener('click',()=>{
       const name=prompt('புதிய தனி வசூல் Line பெயரை உள்ளிடவும் / Enter new independent line name');
       if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
       if(lines.some(x=>String(x.name||'').toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
-      const id='line-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-      lines.push({id,name:clean,storageKey:'tn_vatti_line_'+kind+'_'+id});
-      localStorage.setItem(key,JSON.stringify(lines));
-      render();
+      pendingLineName=clean;
+      chooseDays([1,2,3,4,5,6,0],'இந்த Line-க்கு தேவையான கிழமைகளைத் தேர்வு செய்யவும்',picked=>{
+        const id='line-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+        lines.push({id,name:pendingLineName,weekdays:picked,storageKey:'tn_vatti_line_'+kind+'_'+id});
+        localStorage.setItem(key,JSON.stringify(lines));render();
+      });
     });
     render();
   }
+  function applyActiveWeeklyDays(){
+    const picker=document.getElementById('faWeekdayPicker');if(!picker)return;
+    let days=[0,1,2,3,4,5,6];try{const v=JSON.parse(localStorage.getItem('tnFinanceActiveWeeklyDays')||'null');if(Array.isArray(v)&&v.length)days=v.map(Number).filter((x,i,a)=>Number.isInteger(x)&&x>=0&&x<=6&&a.indexOf(x)===i);}catch(e){}
+    picker.querySelectorAll('button[data-weekday]').forEach(b=>{b.hidden=!days.includes(Number(b.dataset.weekday));});
+    if(!days.includes(selectedWeekday))selectedWeekday=days[0]??0;
+    picker.querySelectorAll('button[data-weekday]').forEach(b=>b.classList.toggle('active',Number(b.dataset.weekday)===selectedWeekday));
+    let add=picker.querySelector('.tn-weekday-add');
+    if(!add){add=document.createElement('button');add.type='button';add.className='tn-weekday-add';add.textContent='＋ Add Day';picker.insertBefore(add,picker.querySelector('.weekly-income-nav'));}
+  }
+  document.getElementById('faWeekdayPicker')?.addEventListener('click',e=>{
+    if(!e.target.closest('.tn-weekday-add'))return;
+    const picker=document.getElementById('faWeekdayPicker');let current=[];try{current=JSON.parse(localStorage.getItem('tnFinanceActiveWeeklyDays')||'[0,1,2,3,4,5,6]');}catch(err){current=[0,1,2,3,4,5,6];}
+    const options=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+    const wrap=document.createElement('div');wrap.className='tn-day-picker-inline';
+    wrap.innerHTML='<strong>கிழமை சேர்க்கவும்</strong>'+options.map((n,i)=>'<label><input type="checkbox" value="'+i+'" '+(current.includes(i)?'checked':'')+'> '+n+'</label>').join('')+'<button type="button" class="tn-day-inline-save">Save</button>';
+    picker.querySelector('.tn-day-picker-inline')?.remove();picker.appendChild(wrap);
+    wrap.querySelector('.tn-day-inline-save').onclick=()=>{
+      const picked=Array.from(wrap.querySelectorAll('input:checked')).map(x=>Number(x.value));
+      if(!picked.length){alert('குறைந்தது ஒரு கிழமையாவது தேர்வு செய்யவும்.');return;}
+      localStorage.setItem('tnFinanceActiveWeeklyDays',JSON.stringify(picked));
+      const linesKey='tnFinanceCollectionLines_weekly';try{const rows=JSON.parse(localStorage.getItem(linesKey)||'[]');const active=localStorage.getItem('tnFinanceActiveWeeklyLineId');const line=rows.find(x=>x&&String(x.id||'legacy-weekly')===String(active));if(line){line.weekdays=picked;localStorage.setItem(linesKey,JSON.stringify(rows));}}catch(err){}
+      wrap.remove();applyActiveWeeklyDays();renderWeeklyDayIncome();renderCollection('weekly');
+    };
+  });
   function wireCustomerTabSearch(inputId,listId){const input=$(inputId),list=$(listId);if(!input||!list)return;input.addEventListener('input',()=>{const q=input.value.trim().toLocaleLowerCase();list.querySelectorAll('.customer-tab-card').forEach(card=>card.classList.toggle('finance-hidden',!!q&&!card.dataset.search.includes(q)));});}
   
 
@@ -3016,7 +3069,7 @@ select:not(.finance-hidden) option{background:#fff!important;color:#17324d!impor
   if(!picker || picker.dataset.reorderReady==='1') return;
   picker.dataset.reorderReady='1';
   const key='tnFinanceWeeklyWeekdayOrderV1';
-  const getDays=()=>Array.from(picker.querySelectorAll('button[data-weekday]'));
+  const getDays=()=>Array.from(picker.querySelectorAll('button[data-weekday]:not([hidden])'));
   function applySavedOrder(){
     let saved=[]; try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
     if(!Array.isArray(saved)) return;
