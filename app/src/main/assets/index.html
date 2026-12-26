@@ -629,6 +629,13 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 .weekly-view-tabs{overflow-x:auto;scrollbar-width:thin}
 .custom-collection-line.active{background:#16834f!important;color:#fff!important;border-style:solid!important}
 </style>
+<style id="tnCollectionLinePageStyles">
+.tn-line-page{position:fixed;inset:0;z-index:9999;background:#f4f8f5;color:#183b2a;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 22px);overflow:auto}
+.tn-line-page-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}.tn-line-page-head h2{font-size:20px;margin:0}
+.tn-line-back,.tn-line-create,.tn-line-item{border:1px solid #b8d8c4;border-radius:13px;background:#fff;color:#17623b;padding:13px 16px;font-weight:700}
+.tn-line-create{width:100%;background:#187b49;color:white;border:0;font-size:16px;margin-bottom:16px}
+.tn-line-list{display:grid;gap:10px}.tn-line-item{text-align:left;width:100%;font-size:15px;min-height:52px}.tn-line-empty{background:#fff;border:1px dashed #b8d8c4;border-radius:12px;padding:20px;color:#587465}
+</style>
 </head>
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
@@ -853,7 +860,6 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" data-weekly-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-weekly-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-weekly-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
-      <button type="button" class="collection-create-line" data-create-collection-line="weekly">＋ Create</button>
       <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-weekly-view-panel="collect">
@@ -895,7 +901,6 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
       <button type="button" data-daily-view="completed" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">✅</span><span>Completed</span><small>முடிந்தது</small></button>
       <button type="button" data-daily-view="newloan" role="tab" aria-selected="false"><span class="collection-nav-emoji" aria-hidden="true">🏦</span><span>Loan</span><small>கடன்</small></button>
       <button type="button" data-daily-view="customer" role="tab" aria-selected="false"><span class="collection-nav-emoji customer-add-emoji" aria-hidden="true">👤<i>+</i></span><span>Customer</span><small>வாடிக்கையாளர்</small></button>
-      <button type="button" class="collection-create-line" data-create-collection-line="daily">＋ Create</button>
       <button type="button" class="collection-home-nav" onclick="returnToFinanceDashboard()" aria-label="Home"><span class="collection-nav-emoji" aria-hidden="true">🏠</span><span>Home</span><small>முகப்பு</small></button>
     </div>
     <div data-daily-view-panel="collect"><div id="faDailyList" class="finance-list"></div></div>
@@ -2268,7 +2273,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   dashboardBack.addEventListener('click',()=>{if(history.state&&history.state.tnFinanceDashboardPage){history.back();}else{returnToFinanceDashboard(false);}});
   window.addEventListener('popstate',event=>{if(event.state&&event.state.tnFinanceDashboardPage){openDashboardPage(event.state.tnFinanceDashboardPage,false);}else{returnToFinanceDashboard(true);}});
-  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;openDashboardPage(card.dataset.homeGo,true);});
+  document.getElementById('financeView')?.addEventListener('click',e=>{const card=e.target.closest('[data-home-go]');if(!card)return;const target=card.dataset.homeGo;if(target==='daily'||target==='weekly'){showCollectionLinePage(target);return;}openDashboardPage(target,true);});
   try{if(!history.state||!history.state.tnFinanceDashboard){history.replaceState({tnFinanceDashboard:true},'',location.pathname+location.search);}}catch(err){}
 
   $('faFrequency').addEventListener('change',()=>{$('faWeekdayWrap').classList.toggle('finance-hidden',$('faFrequency').value==='daily');updateFirstDueDate();refreshLoanCustomerOptions();});
@@ -2498,43 +2503,34 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   dailyViewButtons.forEach(b=>b.addEventListener('click',()=>openDailyView(b.dataset.dailyView)));
 
-  // User-created collection lines are saved separately for Weekly and Daily.
-  function setupCollectionLines(kind){
+  // Dashboard collection cards open a dedicated line directory.
+  function showCollectionLinePage(kind){
     const key='tnFinanceCollectionLines_'+kind;
-    const nav=document.querySelector(kind==='weekly'?'.weekly-view-tabs:not(.daily-view-tabs)':' .daily-view-tabs');
-    if(!nav)return;
-    const create=nav.querySelector('[data-create-collection-line="'+kind+'"]');
-    const home=nav.querySelector('.collection-home-nav');
-    let lines=[];
-    try{lines=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(lines))lines=[];}catch(e){lines=[];}
+    let lines=[];try{lines=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(lines))lines=[];}catch(e){lines=[];}
+    document.getElementById('tnCollectionLinePage')?.remove();
+    const page=document.createElement('section');page.id='tnCollectionLinePage';page.className='tn-line-page';
+    const heading=kind==='daily'?'தினசரி வசூல்':'வார வசூல்';
+    page.innerHTML='<div class="tn-line-page-head"><button type="button" class="tn-line-back">← Back</button><h2>'+heading+' – வசூல் Lines</h2></div><button type="button" class="tn-line-create">＋ Create Line</button><div class="tn-line-list"></div>';
+    document.body.appendChild(page);
+    const list=page.querySelector('.tn-line-list');
     function render(){
-      nav.querySelectorAll('[data-custom-collection-line]').forEach(el=>el.remove());
-      lines.forEach((name,index)=>{
-        const b=document.createElement('button');b.type='button';b.className='custom-collection-line';b.dataset.customCollectionLine=kind;b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-selected','false');
-        b.addEventListener('click',()=>{
-          const opener=kind==='weekly'?openWeeklyView:openDailyView;
-          opener('collect');
-          nav.querySelectorAll('[data-custom-collection-line]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});
-          nav.querySelectorAll('[data-'+kind+'-view]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-selected','false');});
-          const panel=nav.parentElement.querySelector('[data-'+kind+'-view-panel="collect"]');
-          if(panel){panel.dataset.activeCollectionLine=name;}
-        });
-        nav.insertBefore(b,create||home);
+      list.innerHTML='';
+      if(!lines.length){const empty=document.createElement('p');empty.className='tn-line-empty';empty.textContent='இன்னும் Line உருவாக்கப்படவில்லை. ＋ Create Line அழுத்தவும்.';list.appendChild(empty);}
+      lines.forEach(name=>{
+        const b=document.createElement('button');b.type='button';b.className='tn-line-item';b.textContent=name+'  →';
+        b.addEventListener('click',()=>{page.remove();openDashboardPage(kind,true);if(kind==='weekly')openWeeklyView('collect');else openDailyView('collect');});
+        list.appendChild(b);
       });
     }
-    create?.addEventListener('click',()=>{
+    page.querySelector('.tn-line-back').addEventListener('click',()=>{page.remove();returnToFinanceDashboard(false);});
+    page.querySelector('.tn-line-create').addEventListener('click',()=>{
       const name=prompt('புதிய வசூல் Line பெயரை உள்ளிடவும் / Enter collection line name');
-      if(!name||!name.trim())return;
-      const clean=name.trim().slice(0,40);
+      if(!name||!name.trim())return;const clean=name.trim().slice(0,40);
       if(lines.some(x=>x.toLocaleLowerCase()===clean.toLocaleLowerCase())){alert('இந்த பெயர் ஏற்கனவே உள்ளது / Name already exists');return;}
       lines.push(clean);localStorage.setItem(key,JSON.stringify(lines));render();
-      const b=[...nav.querySelectorAll('[data-custom-collection-line]')].at(-1);b?.click();
     });
     render();
   }
-  setupCollectionLines('weekly');
-  setupCollectionLines('daily');
-
   function wireCustomerTabSearch(inputId,listId){const input=$(inputId),list=$(listId);if(!input||!list)return;input.addEventListener('input',()=>{const q=input.value.trim().toLocaleLowerCase();list.querySelectorAll('.customer-tab-card').forEach(card=>card.classList.toggle('finance-hidden',!!q&&!card.dataset.search.includes(q)));});}
   
 
