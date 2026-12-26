@@ -680,6 +680,29 @@ footer{border-top:1px solid #dce5ec;margin-top:22px;padding-top:20px!important;l
 .tn-add-day-options input{appearance:auto!important;-webkit-appearance:checkbox!important;width:24px!important;height:24px!important;min-width:24px!important;accent-color:#16834f!important;margin:0!important}
 .tn-add-day-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.tn-add-day-actions button{border:0;border-radius:11px;padding:12px 18px;font-weight:800;background:#187b49;color:#fff}.tn-add-day-actions .tn-add-day-cancel{background:#e9f0eb;color:#24543a}
 </style>
+<style id="tn-compact-functional-bottom-nav">
+#financeView.finance-collection-page #tnSharedCollectionNav{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:3px!important;padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important;
+}
+#financeView.finance-collection-page #tnSharedCollectionNav button{
+  min-height:45px!important;height:45px!important;padding:3px 1px!important;
+  border-radius:9px!important;gap:1px!important;font-size:10px!important;
+  line-height:1.05!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+}
+#financeView.finance-collection-page #tnSharedCollectionNav .collection-nav-emoji{
+  width:21px!important;height:21px!important;min-width:21px!important;
+  font-size:15px!important;line-height:1!important;border-radius:6px!important;
+  margin:0 auto!important;
+}
+#financeView.finance-collection-page #tnSharedCollectionNav button span:not(.collection-nav-emoji){
+  font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+}
+#financeView.finance-collection-page #tnSharedCollectionNav button.active{transform:translateY(-1px);box-shadow:0 2px 6px rgba(8,122,62,.2)!important}
+#financeView.finance-collection-page [data-weekly-view-panel],
+#financeView.finance-collection-page [data-daily-view-panel]{scroll-margin-top:12px}
+</style>
 </head>
 <body class="finance-mode">
 <span id="faTodayCollected" class="finance-hidden" aria-hidden="true">₹0</span>
@@ -2558,6 +2581,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   sharedCollectionNav?.querySelectorAll('[data-shared-collection-view]').forEach(button=>button.addEventListener('click',()=>{
     const view=button.dataset.sharedCollectionView;
     if(activeCollectionKind==='weekly')openWeeklyView(view);else openDailyView(view);
+    const target=activeCollectionKind==='weekly'
+      ? document.querySelector('[data-weekly-view-panel="'+view+'"]')
+      : document.querySelector('[data-daily-view-panel="'+view+'"]');
+    if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
+    else if(view==='newloan'){document.querySelector('[data-fin-panel="loans"]')?.scrollIntoView({behavior:'smooth',block:'start'});}
   }));
 
   // Dashboard collection cards open a dedicated line directory.
