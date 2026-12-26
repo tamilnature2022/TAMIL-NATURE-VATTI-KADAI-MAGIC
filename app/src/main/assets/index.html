@@ -40,6 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 25px}
 
 
 .finance-dashboard-back{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;padding:10px 15px;border:1px solid #cbd8e1;border-radius:12px;background:#fff;color:#17324d;font-weight:800;font-size:14px}
+#financeView.finance-collection-page .finance-dashboard-back{display:none!important}
 #financeView.finance-detail-page .finance-home-dashboard{display:none!important}
 #financeView.finance-detail-page .finance-main-tabs{margin-top:8px}
 .finance-home-dashboard{background:linear-gradient(145deg,#102a43,#15566a);color:#fff;border-radius:20px;padding:17px;margin:12px 0 16px;box-shadow:0 10px 26px #102a4325}
@@ -2239,7 +2240,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const financeViewNode=$('financeView'),dashboardBack=$('financeDashboardBack');
   function openDashboardPage(target,addHistory=true){
     if(addHistory){try{history.pushState({tnFinanceDashboardPage:target},'', '#dashboard-'+target);}catch(err){}}
-    financeViewNode.classList.add('finance-detail-page');dashboardBack.classList.remove('finance-hidden');
+    financeViewNode.classList.add('finance-detail-page');financeViewNode.classList.toggle('finance-collection-page',target==='weekly'||target==='daily');dashboardBack.classList.remove('finance-hidden');
     if(target==='calculator'){
       document.body.classList.remove('finance-mode');document.body.classList.add('loan-eligibility-mode');$('calculatorView').classList.remove('finance-hidden');financeViewNode.classList.add('finance-hidden');
       $('showCalculator').classList.add('active');$('showCalculator').classList.remove('secondary');$('showFinance').classList.remove('active');$('showFinance').classList.add('secondary');return;
@@ -2249,7 +2250,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     showMainFinanceTab(target==='finance'?'customers':target);render();
   }
   function returnToFinanceDashboard(fromPop=false){
-    document.body.classList.remove('loan-eligibility-mode');document.body.classList.add('finance-mode');financeViewNode.classList.remove('finance-detail-page');dashboardBack.classList.add('finance-hidden');
+    document.body.classList.remove('loan-eligibility-mode');document.body.classList.add('finance-mode');financeViewNode.classList.remove('finance-detail-page','finance-collection-page');dashboardBack.classList.add('finance-hidden');
     $('calculatorView').classList.add('finance-hidden');financeViewNode.classList.remove('finance-hidden');
     $('showFinance').classList.add('active');$('showFinance').classList.remove('secondary');$('showCalculator').classList.remove('active');$('showCalculator').classList.add('secondary');
     document.querySelectorAll('[data-fin-panel]').forEach(p=>{p.classList.add('finance-hidden');p.hidden=true;});
